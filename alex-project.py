@@ -6,6 +6,7 @@ DoingVisuals=True
 from enum import Enum
 import math
 from vpython import *
+import copy
 
 ObjectType = Enum('ObjectType', [('RIGID_BODY', 0), ('GAS_GIANT', 1), ('SUN', 2)])
 
@@ -22,6 +23,7 @@ class SolarObject:
     radius = 0
     density = 0
     net_force = vec(0, 0, 0)
+    color = None
     
     def __init__(self, new_type, new_pos, new_vel, new_rad, new_density, new_color):
         self.type = new_type
@@ -29,10 +31,19 @@ class SolarObject:
         self.momentum = new_vel * new_density * 4/3 * pi * new_rad**3
         self.radius = new_rad
         self.density = new_density
-
-        if DoingVisuals:
-            self.vpython_display = sphere(pos=self.position,radius=max(self.radius*8, 1e9),color=new_color, make_trail=True, trail_type='points', retain=50*20)
+        self.color = new_color
     
+    def create_visual(self):
+        if DoingVisuals:
+            self.vpython_display = sphere(
+                pos=self.position,
+                radius=max(self.radius*8, 1e9),
+                color=self.color,
+                make_trail=True,
+                # trail_type='points',
+                retain=50
+            )
+
     def mass(self):
         "Returns the mass of this object, derived from radius and density"
         return self.density * 4/3 * pi * self.radius**3
@@ -65,14 +76,35 @@ txt = None
 if DoingVisuals:
     txt = label(pos=vec(0, -1e8 * KM, 0), text="")
 
-ListOfSolarObjects = [
+# Solary system data from https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+BasicSolarSystem = [
     Sun,
     # SolarObject(ObjectType.SUN, vec(0, 200000000 * KM, 0), vec(-10000, 0, 0), 695500 * KM, 1408, color.yellow), # Other sun
-    SolarObject(ObjectType.RIGID_BODY, vec(AU, 0, 0), vec(0, 29830, 0), 6390 * KM, 55130, color.green) # Earth
+    SolarObject(ObjectType.RIGID_BODY, vec(0.387 * AU, 0, 0), vec(0, 47400, 0), 2440 * KM, 5429, color.white), # Mercury
+    SolarObject(ObjectType.RIGID_BODY, vec(0.72332 * AU, 0, 0), vec(0, -35000, 0), 6502 * KM, 5243, color.orange), # Venus
+    SolarObject(ObjectType.RIGID_BODY, vec(AU, 0, 0), vec(0, 29830, 0), 6390 * KM, 5513, color.green), # Earth
+    SolarObject(ObjectType.RIGID_BODY, vec(1.524 * AU, 0, 0), vec(0, 24100, 0), 6390 * KM, 3396, color.red), # Mars
 ]
 
+normal_solar_system = copy.deepcopy(BasicSolarSystem)
+upper_solar_system = copy.deepcopy(BasicSolarSystem)
+
+ListOfSolarObjects = [
+
+]
+
+for obj in normal_solar_system:
+    ListOfSolarObjects.append(obj)
+
+for obj in upper_solar_system:
+    obj.position.z = 0.5 * AU
+    ListOfSolarObjects.append(obj)
+
 current_time = 0
-dt = 3 * MINUTE
+dt = 15 * MINUTE
+
+for obj in ListOfSolarObjects:
+    obj.create_visual()
 
 def simulate_single_frame():
     "Process and update all objects in `ListOfSolarObjects` according to physics laws"
@@ -86,6 +118,8 @@ def simulate_single_frame():
             object.net_force += object.gravity_on(other_object)
         
         object.momentum += object.net_force * dt
+    
+    for object in ListOfSolarObjects:
         object.position += object.momentum / object.mass() * dt
 
     # Detect collisions and deal with such
@@ -121,7 +155,7 @@ while True:
     if DoingVisuals:
         rate(120)
     
-    for i in range(1500):
+    for i in range(15):
         simulate_single_frame()
 
     print(f"{current_time / (86400*365)} years")
