@@ -10,6 +10,8 @@ import copy
 
 ObjectType = Enum('ObjectType', [('RIGID_BODY', 0), ('GAS_GIANT', 1), ('SUN', 2)])
 
+second_system_rot = pi/2 # 30 degrees in radians
+
 # Unit conversions, moreso for more readable code and units
 KM = 1000
 AU = 150000000 * KM
@@ -97,7 +99,10 @@ for obj in normal_solar_system:
     ListOfSolarObjects.append(obj)
 
 for obj in upper_solar_system:
-    obj.position.z = 0.5 * AU
+    obj.position.z = obj.position.x * sin(second_system_rot)
+    obj.position.x *= cos(second_system_rot)
+
+    obj.position.z += 5.5 * AU
     ListOfSolarObjects.append(obj)
 
 current_time = 0
