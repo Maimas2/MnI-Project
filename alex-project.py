@@ -56,7 +56,6 @@ class SolarObject:
     def should_merge_with(self, other_object):
         "Return boolean as to whether this object is close enough to other_object such that tidal forces would tear one apart. Calculation is per the Roche Limit."
         # All calculations are done under the assumption that object is the more massive object.
-        # The check is done both ways in the main loops anyway, and doing it the wrong way only gives a smaller, more restricitive answer.
 
         if self.mass() < other_object.mass(): return False
 
@@ -84,8 +83,11 @@ def do_single_simulation():
         Sun,
         # SolarObject(ObjectType.SUN, vec(0, 200000000 * KM, 0), vec(-10000, 0, 0), 695500 * KM, 1408, color.yellow), # Other sun
         SolarObject(ObjectType.RIGID_BODY, vec(0.387 * AU, 0, 0), vec(0, 47400, 0), 2440 * KM, 5429, color.white), # Mercury
+
         SolarObject(ObjectType.RIGID_BODY, vec(0.72332 * AU, 0, 0), vec(0, -35000, 0), 6502 * KM, 5243, color.orange), # Venus
+
         SolarObject(ObjectType.RIGID_BODY, vec(AU, 0, 0), vec(0, 29830, 0), 6390 * KM, 5513, color.green), # Earth
+        
         SolarObject(ObjectType.RIGID_BODY, vec(1.524 * AU, 0, 0), vec(0, 24100, 0), 6390 * KM, 3396, color.red), # Mars
     ]
 
@@ -169,7 +171,7 @@ def do_single_simulation():
             simulate_single_frame()
             current_time += dt
 
-        print(f"{current_time / (86400*365)} years")
+        # print(f"{current_time / (86400*365)} years")
 
         if DoingVisuals:
             # txt.text = f"{floor(current_time / 86400)} days"
