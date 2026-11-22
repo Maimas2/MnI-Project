@@ -1,0 +1,8 @@
+{
+  global:
+    __rustc_proc_macro_decls_c22bb7276d3a40eb__;
+    rust_metadata_proc_vector_c22bb7276d3a40eb;
+
+  local:
+    *;
+};

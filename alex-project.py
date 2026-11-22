@@ -1,7 +1,7 @@
 # All values are in MKS! Eg. densities are kg/m^3, times are all in seconds etc etc
 
 # If false, then all vpython lines are never called
-DoingVisuals=True
+DoingVisuals=False
 
 from enum import Enum
 import math
@@ -171,7 +171,7 @@ def do_single_simulation():
             simulate_single_frame()
             current_time += dt
 
-        # print(f"{current_time / (86400*365)} years")
+        print(f"{current_time / (86400*365)} years")
 
         if DoingVisuals:
             # txt.text = f"{floor(current_time / 86400)} days"
