@@ -1,7 +1,7 @@
 # All values are in MKS! Eg. densities are kg/m^3, times are all in seconds etc etc
 
 # If false, then all vpython lines are never called
-DoingVisuals=False
+DoingVisuals=True
 
 from enum import Enum
 import math
@@ -69,13 +69,13 @@ class SolarObject:
 def do_single_simulation():
     second_system_rot = pi/2 # 30 degrees in radians
     if DoingVisuals:
-        scene2 = canvas(title='Orbits', caption='Animated Display', center=vector(0,0,0), background=color.black, width=1200, height=1000)
+        scene2 = canvas(title='Orbits', caption='Animated Display', center=vector(0,0,0), background=color.black, width=1920, height=1080)
 
     Sun = SolarObject(ObjectType.SUN, vec(0, 0, 0), vec(0, 0, 0), 695500 * KM, 1408, color.yellow)
 
     txt = None
-    if DoingVisuals:
-        txt = label(pos=vec(0, -1e8 * KM, 0), text="")
+    # if DoingVisuals:
+    #     txt = label(pos=vec(0, -1e8 * KM, 0), text="")
 
     # Primary, central list of objects that are to be gravitationally considered in the simulation.
     # Solary system data from https://nssdc.gsfc.nasa.gov/planetary/factsheet/
@@ -167,18 +167,21 @@ def do_single_simulation():
         if DoingVisuals:
             rate(120)
         
-        for i in range(15):
-            simulate_single_frame()
-            current_time += dt
+        for ii in range(150):
+            for i in range(1):
+                simulate_single_frame()
+                current_time += dt
+            if DoingVisuals:
+                # txt.text = f"{floor(current_time / 86400)} days"
+                # txt.text = f"{floor(current_time / (86400*365))} years"
 
-        print(f"{current_time / (86400*365)} years")
+                for object in ListOfSolarObjects:
+                    if object.vpython_display.visible:
+                        object.vpython_display.pos = object.position
 
-        if DoingVisuals:
-            # txt.text = f"{floor(current_time / 86400)} days"
-            txt.text = f"{floor(current_time / (86400*365))} years"
-
-            for object in ListOfSolarObjects:
-                if object.vpython_display.visible:
-                    object.vpython_display.pos = object.position
+        # print(f"{current_time / (86400*365)} years")
+        t = (current_time / (86400*365)) % 2*pi
+        scene2.camera.pos = vec(cos(t)*6*AU, 0, sin(t)*6*AU)
+        scene2.camera.axis = -scene2.camera.pos
 
 do_single_simulation()
